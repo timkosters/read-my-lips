@@ -1,0 +1,40 @@
+# Installed dependencies and downloaded models
+node_modules/
+models/
+*.onnx
+*.task
+*.safetensors
+*.pt
+*.pth
+
+# Local credentials, settings and diagnostics
+.env*
+.npmrc
+*.pem
+*.key
+*.p12
+*.log
+*.sqlite*
+*.db
+.DS_Store
+*.local
+.*cache/
+.diagnostics/
+.calibration/
+
+# Recordings, training examples and exported captions
+recordings/
+captures/
+calibration/
+transcripts/
+*.srt
+*.vtt
+*.mp4
+*.webm
+*.mov
+*.y4m
+*.wav
+*.m4a
+*.mp3
+*.npz
+*.zip

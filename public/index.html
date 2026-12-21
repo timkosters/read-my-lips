@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Read My Lips · Live captions</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/client.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1><img src="/mark.svg" alt="" width="38" height="38" />Read My Lips</h1>
+      <span class="privacy">Mic off <span>·</span> Local model</span>
+    </header>
+    <main>
+      <section aria-label="Camera and live captions">
+        <div class="stage" id="stage">
+          <video id="camera" muted playsinline hidden></video>
+          <canvas id="trace" hidden></canvas>
+          <video id="sideCamera" muted playsinline hidden></video>
+          <div class="status">
+            <span id="state">Camera off</span>
+            <span id="clock">00:00</span>
+          </div>
+          <div id="intro">
+            <div class="kicker">English · Visual speech recognition</div>
+            <h2 id="headline">Speak silently.</h2>
+            <p>Face the light and mouth a sentence at your normal pace. Pause to finish a line.</p>
+          </div>
+          <div id="caption" hidden><span id="stable"></span><span id="draft"></span></div>
+          <div id="scope" hidden>
+            <canvas id="crop" width="160" height="104" aria-label="Mouth crop"></canvas>
+            <div>
+              <canvas id="plot" width="288" height="80" aria-label="Lip motion over time"></canvas>
+              <div class="measure"><span id="gap"></span><span id="width"></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="controls">
+          <button id="toggle">Start camera</button>
+          <label><input type="checkbox" id="mesh" checked /> Face trace</label>
+          <label><input type="checkbox" id="dual" /> Second camera</label>
+        </div>
+        <p id="message" role="status">Only use the camera with the consent of everyone in view.</p>
+      </section>
+      <aside>
+        <div class="title">
+          <h2>Captions</h2>
+          <button id="save" disabled>Save SRT</button>
+        </div>
+        <div id="entries" role="log" aria-label="Completed captions" aria-live="polite">
+          <p id="empty">Your lines will appear here as you pause.</p>
+        </div>
+        <div id="stats">Check the words before sharing. Similar movements can look alike.</div>
+      </aside>
+    </main>
+    <footer>
+      Research starter · Auto-AVSR with MediaPipe · No audio capture or video files. Starting a new
+      take clears the previous captions.
+    </footer>
+  </body>
+</html>
