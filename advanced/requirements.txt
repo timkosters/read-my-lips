@@ -1,0 +1,8 @@
+# Python 3.12 on Apple Silicon. Torch is used during checkpoint conversion only.
+numpy==2.5.5
+torch==2.16.0
+mlx==0.33.0
+mlx-metal==0.33.0
+safetensors==0.8.0
+sentencepiece==0.2.3
+tokenizers==1.0.0

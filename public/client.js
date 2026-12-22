@@ -1,6 +1,8 @@
 import { cameraStream, stopCamera, loadTracker, Tracker, encode, clearBuffers } from './camera.js';
 import { Scope, paintTrace } from './analysis.js';
-import { Phrases, defaults, trimReading, stamp, subtitles, draftTail } from './core.js';
+import { Phrases, defaults, stamp, subtitles, draftTail } from './core.js';
+import { readClip, session, modeHeaders, reviewed, change, describe } from './review.js';
+import { configureCalibration } from './calibrate.js';
 import { secondary } from './second.js';
 import { align } from './sync.js';
 
@@ -16,6 +18,12 @@ const entries = el('entries'),
 let active,
   lines = [];
 
+const settings = configureCalibration();
+function showReview(reading, waiting = false) {
+  const badge = el('review');
+  badge.hidden = !reading?.mode;
+  badge.textContent = reading ? describe(reading) + (waiting ? ' · Checking…' : '') : '';
+}
 function showCaption(text = '', tail = 0) {
   const words = text.split(/\s+/).slice(-14);
   const fixed = Math.max(0, words.length - tail);
@@ -32,6 +40,29 @@ function append(range, reading, views, ms) {
   const time = document.createElement('time');
   time.textContent = stamp(range.start) + (views === 2 ? ' · Two views' : '');
   row.append(time, document.createTextNode(reading.text));
+  if (reading.mode) {
+    const detail = document.createElement('details');
+    const heading = document.createElement('summary');
+    heading.textContent = describe(reading);
+    detail.append(heading);
+    for (const [name, text] of [
+      ['Visual', reading.raw],
+      ['Quick review', reading.quick],
+    ]) {
+      if (!text) continue;
+      const version = document.createElement('p');
+      version.textContent = name + ' · ' + text;
+      detail.append(version);
+    }
+    row.append(detail);
+    const diff =
+      change(reading.quick || reading.raw, reading.text) || change(reading.raw, reading.text);
+    if (diff) {
+      const edit = document.createElement('small');
+      edit.textContent = diff;
+      row.append(edit);
+    }
+  }
   entries.append(row);
   entries.scrollTop = entries.scrollHeight;
   el('empty').hidden = true;
@@ -47,11 +78,16 @@ function pipeline(take) {
     chain = Promise.resolve(),
     previous,
     lastDraft = '';
-  let newest = 0;
+  let newest = 0,
+    settled;
   function queue(frames, range, final) {
     if (!final && pending) return false;
     const front = encode(frames);
-    const sideFrames = final && side.active ? align(frames, side.pair(frames)) : [];
+    const count = front.length / 7744;
+    const advanced = take.mode !== 'basic';
+    if (advanced && count < 8) return false;
+    const complete = final || Boolean(range.settled && advanced);
+    const sideFrames = complete && side.active ? align(frames, side.pair(frames)) : [];
     const body = sideFrames.length ? new Uint8Array(front.length * 2) : front;
     if (sideFrames.length) {
       body.set(front);
@@ -63,19 +99,45 @@ function pipeline(take) {
       .then(async () => {
         if (!final && (ticket !== newest || take.stopped)) return;
         const t = performance.now();
-        const response = await fetch('/read', {
-          method: 'POST',
-          body,
-          signal: AbortSignal.timeout(20000),
-          headers: {
-            'Content-Type': 'application/octet-stream',
-            'X-Frames': String(front.length / 7744),
-          },
-        });
-        if (!response.ok) throw Error('Reader failed');
-        const result = await response.json();
-        const ms = Math.round(performance.now() - t);
-        const reading = trimReading(result, range, previous);
+        const interim = (data) => {
+          if (!take.stopped && ticket === newest) {
+            const guess = reviewed(data, range, previous);
+            showReview(guess, true);
+            showCaption(guess.text, 1);
+          }
+        };
+        // A natural pause may have already delivered this exact window.
+        // Reuse it only if *both* cameras still supply identical bytes.
+        const reuse =
+          final &&
+          settled?.origin === range.origin &&
+          settled.end === range.end &&
+          settled.body.length === body.length &&
+          settled.body.every((b, i) => body[i] === b);
+        let result, ms;
+        if (reuse) {
+          ({ result, ms } = settled);
+        } else {
+          try {
+            result = await readClip(body, count, take, !complete, interim);
+          } catch (e) {
+            if (!advanced) throw e;
+            message.textContent = 'Review unavailable. Using Basic for this take.';
+            take.mode = 'basic';
+            take.fallback = true;
+            result = await readClip(body, count, take, !complete, interim);
+          }
+          ms = Math.round(performance.now() - t);
+        }
+        settled =
+          range.settled && advanced
+            ? { origin: range.origin, end: range.end, body, result, ms }
+            : null;
+        const reading = reviewed(result, range, previous);
+        if (!take.stopped && ticket === newest) showReview(reading);
+        if (complete && take.mode === 'deep' && !result.deep) {
+          message.textContent = 'Deep review could not verify this line. Showing Quick review.';
+        }
         if (final) {
           append(range, reading, result.views, ms);
           previous = range.more ? reading.words : undefined;
@@ -83,7 +145,12 @@ function pipeline(take) {
           if (!take.stopped && ticket === newest) showCaption(reading.text);
         } else if (ticket === newest && !take.stopped) {
           take.phrases.observe(range, reading.text);
-          const tail = draftTail(reading.text, lastDraft, reading.choices[1] || reading.text);
+          const tail = draftTail(
+            reading.text,
+            lastDraft,
+            reading.choices[1] || reading.text,
+            reading.raw || reading.text,
+          );
           showCaption(reading.text, tail);
           lastDraft = reading.text;
         }
@@ -135,7 +202,14 @@ function frame(take, now) {
 }
 
 async function start() {
-  const take = { controller: new AbortController(), stopped: false, lost: 0 };
+  const take = {
+    controller: new AbortController(),
+    stopped: false,
+    lost: 0,
+    mode: el('reader').value,
+    personal: el('personal').checked,
+  };
+  settings.lock(true);
   active = take;
   const { signal } = take.controller;
   toggle.textContent = 'Cancel';
@@ -145,6 +219,20 @@ async function start() {
   try {
     if (!navigator.mediaDevices || !video.requestVideoFrameCallback)
       return stop('Use a recent version of Chrome at the local address printed by npm start.');
+    if (take.mode !== 'basic') {
+      message.textContent =
+        'Loading ' + (take.mode === 'deep' ? 'Deep' : 'Quick') + ' review locally…';
+      try {
+        await session('/warm', modeHeaders(take));
+      } catch {
+        if (!signal.aborted)
+          stop(
+            'Could not load the selected model. Try Basic, or rerun the setup command and restart the server.',
+          );
+        return;
+      }
+      if (signal.aborted) return;
+    }
     await loadTracker();
     if (signal.aborted) return;
     message.textContent = 'Allow camera access in your browser.';
@@ -228,6 +316,7 @@ async function stop(reason) {
   overlay.hidden = true;
   el('scope').hidden = true;
   showCaption();
+  showReview();
   el('stage').classList.remove('live');
   el('intro').hidden = false;
   el('state').textContent = 'Camera off';
@@ -239,14 +328,17 @@ async function stop(reason) {
   toggle.textContent = lines.length ? 'New take' : 'Start camera';
   message.textContent =
     reason ||
-    (take.lost
-      ? 'Some lines could not be read. Check your local server.'
-      : lines.length
-        ? 'Camera off. Save the subtitles before starting another take.'
-        : 'Camera off. Center your face and try a full sentence with good lighting.');
+    (take.fallback
+      ? 'Camera off. Review was unavailable. Basic captions were used for part of this take.'
+      : take.lost
+        ? 'Some lines could not be read. Check your local server.'
+        : lines.length
+          ? 'Camera off. Save the subtitles before starting another take.'
+          : 'Camera off. Center your face and try a full sentence with good lighting.');
   active = null;
   toggle.disabled = false;
   el('dual').disabled = false;
+  settings.lock(false);
 }
 
 toggle.addEventListener('click', () => (active ? stop() : start()));

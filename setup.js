@@ -1,4 +1,4 @@
-// Read My Lips · local research starter. Node.js 22+, npm, curl, recent Chrome.
+// Read My Lips · local research demo. Node.js 22+, npm, curl, recent Chrome.
 // In the extracted folder, run these commands in order:
 //   npm ci --ignore-scripts
 //   npm run setup
@@ -6,7 +6,7 @@
 //   npm start
 // Open http://127.0.0.1:4321 in Chrome. Use Ctrl+C to stop the server.
 // MediaPipe tracks face geometry. Auto-AVSR reads silent mouth crops.
-// This starter omits speaker-specific training and language-model rescoring.
+// For optional local language review and calibration see the setup commands in README.md.
 // https://github.com/mpc001/auto_avsr
 // https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker
 // Review the model card before downloading. These weights are limited to
@@ -40,7 +40,7 @@ export function modelPath(name) {
   return resolve(local, 'models', name);
 }
 
-async function digest(path) {
+export async function digest(path) {
   const hash = createHash('sha256');
   try {
     for await (const chunk of createReadStream(path)) hash.update(chunk);
@@ -64,7 +64,7 @@ export async function verifyModels() {
   }
 }
 
-async function download() {
+export async function download({ extra = false } = {}) {
   console.log('Fetching public model files (~207 MB) for noncommercial research only.\n' + card);
   await mkdir(modelPath('.'), { recursive: true });
   for (const [name, base, expected] of assets) {
@@ -99,7 +99,7 @@ async function download() {
     }
   }
   await verifyModels();
-  console.log('All three files verified. Run npm start.');
+  if (!extra) console.log('All three files verified. Run npm start.');
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

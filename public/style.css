@@ -338,3 +338,282 @@ footer {
     bottom: 92px;
   }
 }
+.settings,
+.actions,
+#choices,
+.mode {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.settings {
+  justify-content: flex-end;
+}
+select {
+  font: inherit;
+  font-weight: 580;
+  background: #1f1f28;
+  color: #faf8ff;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  padding: 9px 16px;
+  cursor: pointer;
+}
+#calibrate,
+.better {
+  color: var(--mint);
+}
+:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+}
+#review,
+#tracking {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font:
+    550 12px/1.5 ui-monospace,
+    monospace;
+  color: var(--mint);
+  background: #100e19e8;
+  border: 1px solid #ffffff26;
+  max-width: calc(100% - 280px);
+}
+article details,
+article small {
+  display: block;
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--grey);
+  letter-spacing: normal;
+}
+article summary {
+  color: var(--lilac);
+  cursor: pointer;
+}
+article details p {
+  margin-top: 6px;
+}
+article small {
+  width: fit-content;
+  background: #97ffdc11;
+  color: var(--mint);
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+dialog {
+  width: min(600px, 94vw);
+  max-height: 93dvh;
+  overflow: auto;
+  padding: clamp(20px, 3vw, 32px);
+  border-radius: 26px;
+  color: #f8f7ff;
+  background: #1c1c24;
+  border: 1px solid #ffffff30;
+  box-shadow: 0 32px 80px #0007;
+}
+dialog::backdrop {
+  background: #07060cce;
+  backdrop-filter: blur(10px);
+}
+dialog .title {
+  margin-bottom: 16px;
+}
+#leave {
+  width: 36px;
+  height: 36px;
+  font: 24px/1 system-ui;
+  padding: 0;
+}
+#meter {
+  border: 0;
+  height: 6px;
+  border-radius: 8px;
+  display: block;
+  width: 100%;
+  margin: 0 0 20px;
+  overflow: hidden;
+  accent-color: var(--mint);
+}
+#meter::-webkit-progress-bar {
+  background: #353540;
+}
+#meter::-webkit-progress-value {
+  background: linear-gradient(90deg, #ab8ef6, #98ebd6);
+  transition: width 0.35s;
+}
+#preview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/9;
+  max-height: 33dvh;
+  background: #100f16;
+  overflow: hidden;
+  border-radius: 16px;
+  margin-bottom: 20px;
+}
+#learner,
+#secondLearner {
+  object-fit: cover;
+  transform: scaleX(-1);
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#secondLearner {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 29%;
+  height: 35%;
+  border: 1px solid #ffffff59;
+  border-radius: 10px;
+}
+#tracking {
+  left: 12px;
+  bottom: 12px;
+  right: auto;
+  max-width: 95%;
+  padding: 5px 9px;
+}
+#lessonTitle {
+  font-size: clamp(25px, 3vw, 34px);
+  letter-spacing: -0.045em;
+  line-height: 1.15;
+  margin-bottom: 12px;
+  text-wrap: balance;
+}
+dialog p {
+  color: #cfccd9;
+  font-size: 15px;
+  line-height: 1.55;
+}
+#instructions code {
+  display: block;
+  width: fit-content;
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: #111118;
+  color: var(--mint);
+  margin: 12px 0 4px;
+}
+#choices {
+  margin-top: 16px;
+  gap: 10px 20px;
+}
+#scores {
+  margin: 15px 0;
+  padding: 16px;
+  background: #10101680;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+#scores div {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 5px;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+#scores h3 {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  margin: 12px 0 6px;
+}
+#scores span {
+  font-variant-numeric: tabular-nums;
+}
+#scores p,
+#retention {
+  font-size: 13px;
+  color: var(--grey);
+}
+#scores p + p {
+  margin-top: 12px;
+}
+#notice:not(:empty) {
+  color: #ffc8af;
+  margin-top: 12px;
+}
+#practice {
+  background: var(--lilac);
+  color: #171126;
+  padding: 11px 19px;
+}
+#retention {
+  margin-top: 16px;
+}
+.actions:not(:has(button:not([hidden]))) {
+  display: none;
+}
+.actions {
+  margin-top: 20px;
+  gap: 8px;
+}
+#forget,
+#discard {
+  color: #ffbda9;
+}
+@media (max-width: 1020px) {
+  #review {
+    bottom: 88px;
+    max-width: calc(100% - 32px);
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+  .stage:has(#review:not([hidden])) #caption {
+    bottom: 142px;
+  }
+}
+@media (max-width: 850px) {
+  header {
+    flex-wrap: wrap;
+    padding: 20px 0;
+    gap: 16px;
+  }
+  .settings {
+    justify-content: flex-start;
+  }
+}
+@media (max-width: 550px) {
+  .settings {
+    width: 100%;
+    gap: 8px;
+  }
+  .settings .privacy {
+    position: absolute;
+    right: 17px;
+    top: 34px;
+  }
+  .settings button,
+  .settings select,
+  .settings label {
+    font-size: 13px;
+  }
+  .settings button,
+  .settings select {
+    padding: 8px 12px;
+  }
+  #review {
+    bottom: 86px;
+  }
+  #scores {
+    padding: 12px;
+  }
+}
+
+#scores div {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0;
+}
+#scores .liveScore {
+  color: var(--lilac);
+}

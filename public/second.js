@@ -1,8 +1,7 @@
 import { sideTracker, stopCamera } from './camera.js';
 import { matchedView } from './sync.js';
 const get = (id) => document.getElementById(id);
-export function secondary() {
-  const player = get('sideCamera');
+export function secondary(player = get('sideCamera')) {
   let stream,
     tracker,
     tick,
@@ -49,7 +48,10 @@ export function secondary() {
       return;
     }
     stream = media;
-    if (media.getVideoTracks()[0].getSettings().deviceId !== choices[0].deviceId)
+    if (
+      media.getVideoTracks()[0]?.readyState !== 'live' ||
+      media.getVideoTracks()[0].getSettings().deviceId !== choices[0].deviceId
+    )
       throw Error('Camera already in use');
     const detector = await sideTracker();
     if (current !== epoch || signal.aborted) {
@@ -93,6 +95,7 @@ export function secondary() {
     close,
     start,
     pair: (front) => matchedView(front, frames),
+    ready: (t) => frames.length >= 3 && t - frames.at(-1).t < 250,
     get active() {
       return !!stream;
     },

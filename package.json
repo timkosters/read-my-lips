@@ -1,16 +1,19 @@
 {
-  "name": "read-my-lips-starter",
-  "version": "0.1.0",
+  "name": "read-my-lips",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "A local English webcam captioning experiment for noncommercial research. The microphone stays off.",
+  "description": "Local webcam captions with optional personal calibration and language review.",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "setup": "node setup.js",
     "start": "node server.js",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "setup:personal": "node advanced/setup.js personal",
+    "setup:deep": "node advanced/setup.js deep",
+    "test:advanced": ".venv/bin/python -B -m unittest discover -s advanced -p \"test_*.py\""
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "0.10.35",

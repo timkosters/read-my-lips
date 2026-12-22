@@ -11,7 +11,18 @@
   <body>
     <header>
       <h1><img src="/mark.svg" alt="" width="38" height="38" />Read My Lips</h1>
-      <span class="privacy">Mic off <span>·</span> Local model</span>
+      <div class="settings">
+        <span class="privacy">Mic off <span>·</span> Local</span>
+        <label class="mode">
+          <select id="reader" aria-label="Caption model">
+            <option value="basic">Basic</option>
+            <option value="quick" disabled>Quick review</option>
+            <option value="deep" disabled>Deep review</option>
+          </select>
+        </label>
+        <label id="useProfile" hidden><input id="personal" type="checkbox" /> Personal</label>
+        <button id="calibrate" disabled>Calibrate</button>
+      </div>
     </header>
     <main>
       <section aria-label="Camera and live captions">
@@ -28,6 +39,7 @@
             <h2 id="headline">Speak silently.</h2>
             <p>Face the light and mouth a sentence at your normal pace. Pause to finish a line.</p>
           </div>
+          <div id="review" aria-live="off" hidden></div>
           <div id="caption" hidden><span id="stable"></span><span id="draft"></span></div>
           <div id="scope" hidden>
             <canvas id="crop" width="160" height="104" aria-label="Mouth crop"></canvas>
@@ -56,8 +68,54 @@
       </aside>
     </main>
     <footer>
-      Research starter · Auto-AVSR with MediaPipe · No audio capture or video files. Starting a new
-      take clears the previous captions.
+      Local research demo · Use your own camera with consent. Starting a new take clears the
+      previous captions.
     </footer>
+    <dialog id="lesson" aria-labelledby="lessonTitle">
+      <div class="title">
+        <span class="kicker" id="phase">Personal calibration</span>
+        <button id="leave" aria-label="Close calibration">×</button>
+      </div>
+      <progress id="meter" max="28" value="0" aria-label="Calibration progress" hidden></progress>
+      <div id="preview" hidden>
+        <video id="learner" muted playsinline></video>
+        <video id="secondLearner" muted playsinline hidden></video>
+        <span id="tracking"></span>
+      </div>
+      <h2 id="lessonTitle" aria-live="polite">Train your reader</h2>
+      <p id="guide"></p>
+      <div id="instructions" hidden>
+        <p>
+          On an Apple Silicon Mac with uv installed, stop the server and choose a setup in the
+          project folder.
+        </p>
+        <code>npm run setup:personal</code>
+        <p>Quick review and visual training</p>
+        <code>npm run setup:deep</code>
+        <p>Both reviews and motion training</p>
+        <p>
+          For noncommercial research. Check model terms and storage in the README first. Run
+          <b>npm start</b> and reload after setup.
+        </p>
+      </div>
+      <div id="choices">
+        <label><input type="checkbox" id="learnPair" /> Use a second camera</label>
+        <label id="motionOption"
+          ><input type="checkbox" id="learnDeep" checked /> Train Deep review too</label
+        >
+      </div>
+      <div id="scores" hidden></div>
+      <p id="notice" role="status"></p>
+      <div class="actions">
+        <button id="practice">Open camera</button>
+        <button id="repeat" hidden>Redo last</button>
+        <button id="discard" hidden>Discard session</button>
+        <button id="forget" hidden>Delete profile</button>
+      </div>
+      <p id="retention">
+        Mic off. Mouth clips stay in memory until training succeeds, you discard them, or 30 minutes
+        pass without a new clip. Saving keeps only personal weights and scores on this Mac.
+      </p>
+    </dialog>
   </body>
 </html>
